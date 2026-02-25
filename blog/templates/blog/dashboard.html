@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard — Django Blog{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <h1>Dashboard</h1>
+
+    <!-- Stats Summary -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-number">{{ total_posts }}</span>
+            <span class="stat-label">Total Posts</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number">{{ published_count }}</span>
+            <span class="stat-label">Published</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number">{{ draft_count }}</span>
+            <span class="stat-label">Drafts</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number">{{ total_comments }}</span>
+            <span class="stat-label">Comments Received</span>
+        </div>
+    </div>
+
+    <!-- Posts Table -->
+    <div class="dashboard-actions">
+        <h2>Your Posts</h2>
+        <a href="{% url 'blog:post_create' %}" class="btn btn-primary">+ New Post</a>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="posts-table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for post in posts %}
+                <tr>
+                    <td><a href="{% url 'blog:post_detail' slug=post.slug %}">{{ post.title }}</a></td>
+                    <td>{{ post.category.name|default:"—" }}</td>
+                    <td>
+                        <span
+                            class="status-badge {% if post.status == 'published' %}published{% else %}draft{% endif %}">
+                            {{ post.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ post.created_at|date:"M d, Y" }}</td>
+                    <td class="action-links">
+                        <a href="{% url 'blog:post_update' slug=post.slug %}" class="btn-sm btn-edit">Edit</a>
+                        <a href="{% url 'blog:post_delete' slug=post.slug %}" class="btn-sm btn-delete">Delete</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="empty-msg">You haven't written any posts yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

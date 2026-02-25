@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}
+{% if current_category %}{{ current_category.name }} — {% endif %}Django Blog
+{% endblock %}
+
+{% block content %}
+<div class="page-layout">
+
+    <!-- Sidebar: Categories -->
+    <aside class="sidebar">
+        <h3 class="sidebar-title">Categories</h3>
+        <ul class="category-list">
+            <li>
+                <a href="{% url 'blog:post_list' %}" class="{% if not current_category %}active{% endif %}">
+                    All Posts
+                </a>
+            </li>
+            {% for cat in categories %}
+            <li>
+                <a href="{% url 'blog:category_posts' slug=cat.slug %}"
+                    class="{% if current_category.slug == cat.slug %}active{% endif %}">
+                    {{ cat.name }}
+                </a>
+            </li>
+            {% empty %}
+            <li class="empty-msg">No categories yet.</li>
+            {% endfor %}
+        </ul>
+    </aside>
+
+    <!-- Main: Post Cards -->
+    <section class="post-grid">
+        {% if current_category %}
+        <h2 class="section-title">Posts in "{{ current_category.name }}"</h2>
+        {% else %}
+        <h2 class="section-title">Latest Posts</h2>
+        {% endif %}
+
+        <div class="cards">
+            {% for post in posts %}
+            <article class="card">
+                {% if post.category %}
+                <span class="card-badge">{{ post.category.name }}</span>
+                {% endif %}
+                <h3 class="card-title">
+                    <a href="{% url 'blog:post_detail' slug=post.slug %}">{{ post.title }}</a>
+                </h3>
+                <p class="card-excerpt">{{ post.content|truncatewords:30 }}</p>
+                <div class="card-meta">
+                    <span>By <strong>{{ post.author.username }}</strong></span>
+                    <span>{{ post.created_at|date:"M d, Y" }}</span>
+                </div>
+            </article>
+            {% empty %}
+            <p class="empty-msg">No posts yet. Be the first to write one!</p>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <nav class="pagination">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" class="page-link">&laquo; Previous</a>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+            <span class="page-link current">{{ num }}</span>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %} <a href="?page={{ num }}"
+                class="page-link">{{ num }}</a>
+                {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="page-link">Next &raquo;</a>
+                {% endif %}
+        </nav>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

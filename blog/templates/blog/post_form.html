@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}
+{% if form.instance.pk %}Edit Post{% else %}New Post{% endif %} — Django Blog
+{% endblock %}
+
+{% block content %}
+<div class="form-page">
+    <h1>{% if form.instance.pk %}Edit Post{% else %}Create New Post{% endif %}</h1>
+    <form method="post" class="styled-form">
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+            <small class="help-text">{{ field.help_text }}</small>
+            {% endif %}
+            {% for error in field.errors %}
+            <span class="error-text">{{ error }}</span>
+            {% endfor %}
+        </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary">
+            {% if form.instance.pk %}Update Post{% else %}Publish Post{% endif %}
+        </button>
+        <a href="{% url 'blog:post_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}
